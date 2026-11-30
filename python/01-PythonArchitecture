@@ -1,0 +1,134 @@
+"""
+Python Architecture Overview
+=============================
+
+Python architecture consists of several key layers and components:
+
+1. SOURCE CODE LAYER
+    - .py files written by developers
+    - Human-readable Python code
+
+2. COMPILATION LAYER
+    - Python compiler converts source code to bytecode
+    - Creates .pyc files (cached bytecode)
+
+3. PYTHON VIRTUAL MACHINE (PVM)
+    - Executes bytecode instructions
+    - Platform-independent execution engine
+
+4. RUNTIME ENVIRONMENT
+    - Memory management, garbage collection
+    - Built-in functions and standard library
+"""
+
+# 1. PYTHON EXECUTION FLOW
+print("=" * 50)
+print("Python Execution Pipeline")
+print("=" * 50)
+
+execution_flow = """
+Source Code (.py)
+     ↓
+Lexical Analysis (Tokenization)
+     ↓
+Syntax Analysis (Parsing)
+     ↓
+Semantic Analysis
+     ↓
+Compilation (to Bytecode)
+     ↓
+Bytecode (.pyc)
+     ↓
+Python Virtual Machine (PVM)
+     ↓
+Machine Code Execution
+"""
+print(execution_flow)
+
+# 2. KEY COMPONENTS
+print("\n" + "=" * 50)
+print("Key Architecture Components")
+print("=" * 50)
+
+components = {
+     "Lexer": "Converts source code into tokens",
+     "Parser": "Builds Abstract Syntax Tree (AST)",
+     "Compiler": "Generates bytecode from AST",
+     "PVM": "Interprets and executes bytecode",
+     "Memory Manager": "Handles allocation and garbage collection",
+     "Standard Library": "Built-in modules and functions"
+}
+
+for component, description in components.items():
+     print(f"• {component}: {description}")
+
+# 3. MEMORY ARCHITECTURE
+print("\n" + "=" * 50)
+print("Memory Management")
+print("=" * 50)
+
+memory_layout = """
+Stack Segment
+├── Local variables
+├── Function calls
+└── Return addresses
+
+Heap Segment
+├── Objects (created dynamically)
+├── Lists, dictionaries
+└── Custom class instances
+
+Reference Counting
+└── Automatic memory management (primary mechanism)
+     └── Garbage Collection (handles cyclic references)
+"""
+print(memory_layout)
+
+# 4. BUILT-IN TYPES (Immutable vs Mutable)
+print("\n" + "=" * 50)
+print("Built-in Data Types")
+print("=" * 50)
+
+immutable_types = ["int", "float", "str", "tuple", "frozenset", "bool"]
+mutable_types = ["list", "dict", "set"]
+
+print(f"Immutable: {', '.join(immutable_types)}")
+print(f"Mutable: {', '.join(mutable_types)}")
+
+# 5. EXAMPLE: BYTECODE INSPECTION
+print("\n" + "=" * 50)
+print("Bytecode Example")
+print("=" * 50)
+
+import dis
+
+def example_function(x):
+     """Simple function to demonstrate bytecode"""
+     y = x + 5
+     return y * 2
+
+print("Function bytecode:")
+dis.dis(example_function)
+
+# 6. IMPORT SYSTEM
+print("\n" + "=" * 50)
+print("Module Import Architecture")
+print("=" * 50)
+
+import_system = """
+import statement
+     ↓
+Module Finder (search sys.path)
+     ↓
+Module Loader (loads .py or .pyc)
+     ↓
+Module Execution (runs code)
+     ↓
+sys.modules (caches module)
+     ↓
+Returns module object
+"""
+print(import_system)
+
+print("\nKey takeaway: Python is interpreted but uses bytecode")
+print("compilation for efficiency and caching.")
