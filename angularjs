@@ -1,1 +1,16 @@
-
+sudo apt update && sudo apt install -y curl
+curl -fsSL https://nodesource.com | sudo -E bash -
+sudo apt install -y nodejs
+node -v && npm -v
+apt install npm
+sudo npm install -g @angular/cli
+ng version
+node -v
+npm -v
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt update && sudo apt install -y nodejs
+node -v
+ng new my-sample-app
+git config --global user.email "trainer@gmail.com"
+cd my-sample-app/
+ng serve
