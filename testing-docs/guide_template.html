@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Testing Handbook</title>
+<meta name="description" content="Complete guide to every type of software testing with a working Python project and GitLab CI/CD pipeline: unit, integration, regression, SAST, DAST, performance and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f8fa; --surface: #ffffff; --surface-2: #f0f2f5; --border: #dfe3e8;
+  --text: #1b2330; --muted: #5b6676; --accent: #0b6bcb; --accent-soft: #e3f0fc;
+  --ok: #1a7f4b; --ok-soft: #e2f5ea; --warn: #9a6100; --warn-soft: #fdf1dc;
+  --bad: #b42318; --bad-soft: #fde7e5; --violet: #6941c6; --violet-soft: #efe9fd;
+  --code-bg: #0f1722; --code-text: #e6edf3;
+  --c-kw: #ff7b72; --c-str: #a5d6ff; --c-num: #79c0ff; --c-com: #8b949e; --c-fn: #d2a8ff; --c-attr: #7ee787;
+  --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #151b23; --surface-2: #1c2430; --border: #2b3542;
+    --text: #e6edf3; --muted: #9aa6b5; --accent: #58a6ff; --accent-soft: #11263d;
+    --ok: #3fb950; --ok-soft: #0f2a1a; --warn: #d29922; --warn-soft: #2d2410;
+    --bad: #f85149; --bad-soft: #2f1416; --violet: #a68cff; --violet-soft: #221a3a;
+    --code-bg: #0a0e14; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #151b23; --surface-2: #1c2430; --border: #2b3542;
+  --text: #e6edf3; --muted: #9aa6b5; --accent: #58a6ff; --accent-soft: #11263d;
+  --ok: #3fb950; --ok-soft: #0f2a1a; --warn: #d29922; --warn-soft: #2d2410;
+  --bad: #f85149; --bad-soft: #2f1416; --violet: #a68cff; --violet-soft: #221a3a;
+  --code-bg: #0a0e14; --shadow: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+:not(pre) > code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; font-size: .86em; }
+
+/* ---------- layout ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.topbar .brand { font-weight: 700; letter-spacing: -.01em; }
+.topbar .spacer { flex: 1; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+#menuBtn { display: none; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+nav.toc { position: sticky; top: 57px; height: calc(100vh - 57px); overflow-y: auto; padding: 20px 12px 40px 20px; border-right: 1px solid var(--border); font-size: 14px; }
+nav.toc .group { margin: 16px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+nav.toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--text); }
+nav.toc a:hover, nav.toc a.active { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+main { padding: 32px 40px 80px; min-width: 0; }
+section { margin-bottom: 56px; }
+h1 { font-size: 2.3rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 { font-size: 1.6rem; letter-spacing: -.01em; margin: 0 0 14px; padding-top: 8px; border-top: 1px solid var(--border); padding-top: 28px; }
+h3 { font-size: 1.18rem; margin: 30px 0 10px; }
+h4 { font-size: 1rem; margin: 20px 0 8px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 1.12rem; color: var(--muted); max-width: 70ch; }
+.muted { color: var(--muted); }
+
+/* ---------- components ---------- */
+.hero { background: linear-gradient(135deg, var(--accent-soft), var(--violet-soft)); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 40px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 22px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat b { display: block; font-size: 1.5rem; }
+.stat span { color: var(--muted); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 6px; }
+.card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin: 2px 4px 2px 0; white-space: nowrap; }
+.t-func { background: var(--accent-soft); color: var(--accent); }
+.t-nonf { background: var(--violet-soft); color: var(--violet); }
+.t-sec { background: var(--bad-soft); color: var(--bad); }
+.t-ok { background: var(--ok-soft); color: var(--ok); }
+.t-warn { background: var(--warn-soft); color: var(--warn); }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; margin: 16px 0; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout.bad { border-color: var(--bad); background: var(--bad-soft); }
+.callout.ok { border-color: var(--ok); background: var(--ok-soft); }
+.callout p:last-child { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two-col > div { min-width: 0; }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin: 4px 0; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 12px 0; }
+details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+details > summary::before { content: "▸ "; color: var(--muted); }
+details[open] > summary::before { content: "▾ "; }
+details > .inner { padding: 0 14px 12px; }
+
+/* ---------- code ---------- */
+pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--code-bg); color: var(--code-text); font-size: 13.2px; line-height: 1.55; }
+.file, .snippet { border-radius: var(--radius); overflow: hidden; margin: 12px 0 18px; border: 1px solid var(--border); }
+.snippet pre { border-radius: var(--radius); }
+.file-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; background: var(--surface-2); font: 600 12.5px "JetBrains Mono", monospace; color: var(--muted); border-bottom: 1px solid var(--border); }
+.copy { font: 600 12px Inter, sans-serif; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+.hljs { background: transparent; color: var(--code-text); }
+.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-selector-tag { color: var(--c-kw); }
+.hljs-string, .hljs-regexp { color: var(--c-str); }
+.hljs-number, .hljs-symbol { color: var(--c-num); }
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--c-com); font-style: italic; }
+.hljs-title, .hljs-function .hljs-title, .hljs-title.function_, .hljs-title.class_ { color: var(--c-fn); }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-section, .hljs-name { color: var(--c-attr); }
+
+/* ---------- diagrams ---------- */
+.pyramid { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 20px 0; }
+.pyramid div { color: #fff; font-weight: 600; text-align: center; padding: 12px 8px; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); font-size: 14px; }
+.pyramid small { display: block; font-weight: 400; opacity: .9; font-size: 12px; }
+.pipeline { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 14px; }
+.stage { flex: 0 0 168px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; position: relative; }
+.stage h5 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.job { font: 12px "JetBrains Mono", monospace; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 5px 7px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.job.sec { border-left-color: var(--bad); }
+.job.perf { border-left-color: var(--violet); }
+.job.opt { border-style: dashed; border-left-style: solid; opacity: .85; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 16px; }
+.flow span { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 13.5px; }
+.flow i { color: var(--muted); font-style: normal; }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 18px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  #menuBtn { display: inline-block; }
+  nav.toc { display: none; position: fixed; top: 57px; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--surface); border-right: 0; }
+  nav.toc.open { display: block; }
+  main { padding: 22px 16px 60px; }
+  .two-col { grid-template-columns: 1fr; }
+  h1 { font-size: 1.8rem; }
+  .hero { padding: 22px 18px; }
+}
+@media print {
+  .topbar, nav.toc, .copy { display: none !important; }
+  .layout { display: block; }
+  pre { white-space: pre-wrap; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn" id="menuBtn" type="button" aria-label="Open contents">☰ Contents</button>
+  <span class="brand">Software Testing Handbook</span>
+  <span class="spacer"></span>
+  <button class="btn" id="themeBtn" type="button" aria-label="Toggle colour theme">◐ Theme</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Contents">
+  <div class="group">Foundations</div>
+  <a href="#intro">Introduction</a>
+  <a href="#principles">7 testing principles</a>
+  <a href="#pyramid">Test pyramid</a>
+  <a href="#levels">Test levels</a>
+  <a href="#approaches">Approaches &amp; box models</a>
+  <a href="#catalog">Catalogue of all test types</a>
+  <div class="group">Functional testing</div>
+  <a href="#unit">Unit</a>
+  <a href="#integration">Integration</a>
+  <a href="#system">System &amp; end-to-end</a>
+  <a href="#smoke">Smoke &amp; sanity</a>
+  <a href="#regression">Regression</a>
+  <a href="#acceptance">Acceptance / UAT / BDD</a>
+  <a href="#contract">API &amp; contract</a>
+  <a href="#exploratory">Exploratory &amp; ad-hoc</a>
+  <div class="group">Non-functional</div>
+  <a href="#performance">Performance (load, stress, spike, soak)</a>
+  <a href="#security">Security overview</a>
+  <a href="#sast">SAST</a>
+  <a href="#dast">DAST</a>
+  <a href="#sca">SCA, secrets, containers, IaC</a>
+  <a href="#fuzz">Property-based &amp; fuzz</a>
+  <a href="#resilience">Resilience &amp; chaos</a>
+  <a href="#other-nf">Usability, accessibility, compatibility…</a>
+  <div class="group">Test quality</div>
+  <a href="#static">Static analysis &amp; linting</a>
+  <a href="#coverage">Code coverage</a>
+  <a href="#mutation">Mutation testing</a>
+  <a href="#design">Test design techniques</a>
+  <a href="#doubles">Test doubles</a>
+  <div class="group">Hands-on project</div>
+  <a href="#project">Sample project</a>
+  <a href="#app-code">Application code</a>
+  <a href="#run-local">Running tests locally</a>
+  <a href="#gitlab">GitLab pipeline</a>
+  <a href="#gitlab-yaml">.gitlab-ci.yml explained</a>
+  <a href="#gates">Quality gates &amp; metrics</a>
+  <div class="group">Process</div>
+  <a href="#artifacts">Test plan, cases &amp; bug reports</a>
+  <a href="#lifecycle">STLC &amp; defect lifecycle</a>
+  <a href="#practices">Best practices &amp; anti-patterns</a>
+  <a href="#cheatsheet">Command cheat sheet</a>
+  <a href="#glossary">Glossary</a>
+</nav>
+
+<main>
+<!-- =============================================================== -->
+<div class="hero" id="intro">
+  <h1>Software Testing Handbook</h1>
+  <p class="lead">This handbook covers every major type of software testing. Each type comes with a short definition, guidance on when to use it, the tools to use, and in most cases real code from a working Python project. Every one of those tests runs automatically in a GitLab CI/CD pipeline.</p>
+  <div class="stats">
+    <div class="stat"><b>40+</b><span>testing types explained</span></div>
+    <div class="stat"><b>10</b><span>automated test suites</span></div>
+    <div class="stat"><b>27</b><span>GitLab CI jobs</span></div>
+    <div class="stat"><b>98%</b><span>combined code coverage</span></div>
+  </div>
+</div>
+
+<section>
+  <h2 style="border-top:0;padding-top:0">What is software testing?</h2>
+  <p>Software testing checks whether software does what it should (<b>verification</b>: "are we building the product right?") and whether it meets the user's real need (<b>validation</b>: "are we building the right product?"). Its goals are to find defects early, reduce risk, and give the team enough confidence to release.</p>
+  <div class="cards">
+    <div class="card"><h4>Cost of a bug</h4><p>A defect found during coding costs roughly 1×. Found in system test it costs about 10×, and in production 30–100×. That is why testing is shifted left, as early as possible.</p></div>
+    <div class="card"><h4>Quality ≠ testing</h4><p>Testing <i>measures</i> quality. Good design, code reviews and clear requirements are what <i>build</i> it.</p></div>
+    <div class="card"><h4>Automation in CI</h4><p>Every commit runs the same test suite, so a regression shows up within minutes, not at release time.</p></div>
+  </div>
+</section>
+
+<!-- =============================================================== -->
+<section id="principles">
+  <h2>The 7 testing principles (ISTQB)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>Principle</th><th>What it means in practice</th></tr>
+    <tr><td>1</td><td>Testing shows the presence of defects, not their absence</td><td>A green test suite does not mean the software is bug-free. It only means no known check failed.</td></tr>
+    <tr><td>2</td><td>Exhaustive testing is impossible</td><td>Use risk, equivalence partitions and boundaries to choose test cases. Let property-based tools generate the rest.</td></tr>
+    <tr><td>3</td><td>Early testing saves time and money</td><td>Run lint, unit tests and SAST on every commit, and review requirements before any code is written.</td></tr>
+    <tr><td>4</td><td>Defects cluster together</td><td>A small number of modules hold most of the bugs, so put extra tests there (here: tariff slabs and rounding).</td></tr>
+    <tr><td>5</td><td>Pesticide paradox</td><td>Repeating the same tests stops finding new bugs. Add fuzzing, mutation testing and exploratory sessions.</td></tr>
+    <tr><td>6</td><td>Testing is context dependent</td><td>A billing system needs exact money arithmetic and audit trails. A game needs frame-rate tests.</td></tr>
+    <tr><td>7</td><td>Absence-of-errors fallacy</td><td>Software can be bug-free and still useless if it does not meet user needs. That is what acceptance testing checks.</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="pyramid">
+  <h2>The test pyramid</h2>
+  <p>Have many fast, cheap tests at the bottom and a few slow, expensive ones at the top. If the shape is upside down (an "ice-cream cone" of mostly manual and UI tests), feedback is slow and the suite is brittle.</p>
+  <div class="pyramid" role="img" aria-label="Test pyramid: manual exploratory at top, then E2E, then integration and contract, unit and static at the base">
+    <div style="width:30%;background:#b42318">Manual / exploratory<small>few, human insight</small></div>
+    <div style="width:46%;background:#6941c6">End-to-end / UI / DAST<small>slow, realistic</small></div>
+    <div style="width:64%;background:#0b6bcb">Integration · API · Contract<small>medium speed</small></div>
+    <div style="width:82%;background:#1a7f4b">Unit · Property-based<small>milliseconds, thousands of them</small></div>
+    <div style="width:100%;background:#475467">Static analysis · Lint · SAST · Type checks<small>no execution needed</small></div>
+  </div>
+  <p class="muted">Rule of thumb: about 70% unit, 20% integration, and 10% end-to-end. The "testing trophy" variant gives more weight to integration tests, which suits API services like the sample project.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="levels">
+  <h2>Test levels</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Level</th><th>Scope</th><th>Who</th><th>Basis</th><th>In this project</th></tr>
+    <tr><td><b>Unit / component</b></td><td>One function, class or module in isolation</td><td>Developer</td><td>Detailed design, code</td><td><code>tests/unit</code></td></tr>
+    <tr><td><b>Integration</b></td><td>Interfaces between components (API ↔ service ↔ DB)</td><td>Developer / SDET</td><td>Architecture, interface specs</td><td><code>tests/integration</code>, <code>tests/contract</code></td></tr>
+    <tr><td><b>System</b></td><td>The whole deployed application</td><td>Independent QA</td><td>Requirements (SRS)</td><td><code>tests/e2e</code>, <code>tests/smoke</code>, DAST, load</td></tr>
+    <tr><td><b>Acceptance</b></td><td>Business readiness</td><td>Customer / PO / users</td><td>User stories, contracts, regulations</td><td><code>tests/acceptance</code> (BDD)</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="approaches">
+  <h2>Approaches &amp; box models</h2>
+  <div class="cards">
+    <div class="card"><h4>⬛ Black-box</h4><p>Tests behaviour through inputs and outputs only, with no knowledge of the code. Techniques: equivalence partitioning, boundary values, decision tables. <i>E.g. e2e, acceptance, DAST.</i></p></div>
+    <div class="card"><h4>⬜ White-box</h4><p>Tests are designed from the internal structure: statements, branches and paths. <i>E.g. unit tests aiming for branch coverage, SAST, mutation testing.</i></p></div>
+    <div class="card"><h4>▩ Grey-box</h4><p>Partial knowledge, such as the DB schema or API spec, guides black-box tests. <i>E.g. integration and contract tests, ZAP API scan with OpenAPI.</i></p></div>
+    <div class="card"><h4>Static vs dynamic</h4><p><b>Static</b> testing examines code or documents without running them (reviews, lint, SAST). <b>Dynamic</b> testing runs the software (all test suites, DAST).</p></div>
+    <div class="card"><h4>Manual vs automated</h4><p>Automate anything that is repetitive, deterministic and run often. Keep humans for exploratory, usability and judgement-heavy work.</p></div>
+    <div class="card"><h4>Functional vs non-functional</h4><p><b>Functional</b>: <i>what</i> the system does. <b>Non-functional</b>: <i>how well</i> it does it (speed, security, usability, reliability).</p></div>
+  </div>
+</section>
+
+<!-- =============================================================== -->
+<section id="catalog">
+  <h2>Catalogue of all test types</h2>
+  <p>A one-page reference. <span class="tag t-ok">Automated here</span> marks types implemented in the sample project and GitLab pipeline.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Type</th><th>Category</th><th>Question it answers</th><th>Typical tools (Python / CI)</th><th>Here</th></tr>
+    <tr><td>Unit</td><td><span class="tag t-func">Functional</span></td><td>Does this function work in isolation?</td><td>pytest, unittest, unittest.mock</td><td><span class="tag t-ok">test:unit</span></td></tr>
+    <tr><td>Integration</td><td><span class="tag t-func">Functional</span></td><td>Do components work together?</td><td>pytest + real DB, Testcontainers</td><td><span class="tag t-ok">test:integration</span></td></tr>
+    <tr><td>Contract</td><td><span class="tag t-func">Functional</span></td><td>Does the API still match what consumers expect?</td><td>jsonschema, Pact, Schemathesis</td><td><span class="tag t-ok">test:contract</span></td></tr>
+    <tr><td>API</td><td><span class="tag t-func">Functional</span></td><td>Do endpoints return correct status/body?</td><td>requests, httpx, Postman/Newman</td><td><span class="tag t-ok">integration, e2e</span></td></tr>
+    <tr><td>System / E2E</td><td><span class="tag t-func">Functional</span></td><td>Does the full deployed system satisfy the user journey?</td><td>pytest+requests, Playwright, Selenium</td><td><span class="tag t-ok">system:e2e</span></td></tr>
+    <tr><td>Smoke</td><td><span class="tag t-func">Functional</span></td><td>Is the build stable enough to test further?</td><td>pytest -m smoke</td><td><span class="tag t-ok">system:smoke</span></td></tr>
+    <tr><td>Sanity</td><td><span class="tag t-func">Functional</span></td><td>Does the specific fix/feature work after a small change?</td><td>targeted pytest selection (-k)</td><td>-</td></tr>
+    <tr><td>Regression</td><td><span class="tag t-func">Functional</span></td><td>Did a change break existing behaviour?</td><td>full suite, golden/snapshot tests</td><td><span class="tag t-ok">test:regression</span></td></tr>
+    <tr><td>Acceptance (UAT / BDD)</td><td><span class="tag t-func">Functional</span></td><td>Does it meet business requirements?</td><td>pytest-bdd, behave, Cucumber</td><td><span class="tag t-ok">test:acceptance-bdd</span></td></tr>
+    <tr><td>Alpha / Beta</td><td><span class="tag t-func">Functional</span></td><td>How do real users react before GA?</td><td>feature flags, TestFlight, canary</td><td>-</td></tr>
+    <tr><td>Exploratory / Ad-hoc / Monkey</td><td><span class="tag t-func">Functional</span></td><td>What breaks when a skilled human or random input pokes around?</td><td>session charters, Hypothesis</td><td>-</td></tr>
+    <tr><td>Database</td><td><span class="tag t-func">Functional</span></td><td>Constraints, migrations, data integrity?</td><td>pytest + sqlite/Postgres, Alembic</td><td><span class="tag t-ok">integration</span></td></tr>
+    <tr><td>Load</td><td><span class="tag t-nonf">Performance</span></td><td>Does it meet SLA at expected traffic?</td><td>Locust, k6, JMeter</td><td><span class="tag t-ok">performance:load-test</span></td></tr>
+    <tr><td>Stress</td><td><span class="tag t-nonf">Performance</span></td><td>Where does it break, and how does it fail?</td><td>Locust LoadTestShape</td><td><span class="tag t-ok">stress-spike</span></td></tr>
+    <tr><td>Spike</td><td><span class="tag t-nonf">Performance</span></td><td>Can it absorb sudden bursts?</td><td>Locust LoadTestShape</td><td><span class="tag t-ok">stress-spike</span></td></tr>
+    <tr><td>Soak / Endurance</td><td><span class="tag t-nonf">Performance</span></td><td>Memory leaks, connection exhaustion over hours?</td><td>Locust (long run), Grafana</td><td><span class="tag t-ok">LOAD_PROFILE=soak</span></td></tr>
+    <tr><td>Volume / Scalability / Capacity</td><td><span class="tag t-nonf">Performance</span></td><td>Large data sets? Does adding nodes help? Max users?</td><td>Locust, data generators</td><td>-</td></tr>
+    <tr><td>Micro-benchmark</td><td><span class="tag t-nonf">Performance</span></td><td>Did a hot path get slower?</td><td>pytest-benchmark, timeit</td><td><span class="tag t-ok">performance:benchmark</span></td></tr>
+    <tr><td>SAST</td><td><span class="tag t-sec">Security</span></td><td>Insecure patterns in source code?</td><td>Bandit, Semgrep, GitLab SAST, SonarQube</td><td><span class="tag t-ok">sast:*</span></td></tr>
+    <tr><td>DAST</td><td><span class="tag t-sec">Security</span></td><td>Is the running app exploitable from outside?</td><td>OWASP ZAP, Burp, Nuclei</td><td><span class="tag t-ok">dast:*</span></td></tr>
+    <tr><td>IAST / RASP</td><td><span class="tag t-sec">Security</span></td><td>Vulnerabilities seen from inside the running app?</td><td>Contrast, Datadog ASM</td><td>-</td></tr>
+    <tr><td>SCA (dependency)</td><td><span class="tag t-sec">Security</span></td><td>Known CVEs in third-party packages?</td><td>pip-audit, Safety, Dependabot, Snyk</td><td><span class="tag t-ok">sca:pip-audit</span></td></tr>
+    <tr><td>Secret detection</td><td><span class="tag t-sec">Security</span></td><td>Keys/passwords committed to git?</td><td>Gitleaks, TruffleHog</td><td><span class="tag t-ok">secret_detection</span></td></tr>
+    <tr><td>Container scanning</td><td><span class="tag t-sec">Security</span></td><td>CVEs in the Docker image OS/libs?</td><td>Trivy, Grype</td><td><span class="tag t-ok">container_scanning</span></td></tr>
+    <tr><td>IaC scanning</td><td><span class="tag t-sec">Security</span></td><td>Misconfigured Terraform/K8s/Dockerfile?</td><td>Checkov, KICS, tfsec</td><td>(example below)</td></tr>
+    <tr><td>Fuzz</td><td><span class="tag t-sec">Security</span></td><td>Does random/malformed input crash it?</td><td>Hypothesis, Atheris, Schemathesis</td><td><span class="tag t-ok">test:property-fuzz</span></td></tr>
+    <tr><td>Penetration</td><td><span class="tag t-sec">Security</span></td><td>Can a skilled attacker chain weaknesses?</td><td>manual + Burp, Metasploit</td><td>-</td></tr>
+    <tr><td>Property-based</td><td><span class="tag t-func">Functional</span></td><td>Do invariants hold for all inputs?</td><td>Hypothesis</td><td><span class="tag t-ok">test:property-fuzz</span></td></tr>
+    <tr><td>Mutation</td><td><span class="tag t-warn">Test quality</span></td><td>Would the tests catch an injected bug?</td><td>mutmut, cosmic-ray</td><td><span class="tag t-ok">mutation-testing</span></td></tr>
+    <tr><td>Static analysis / lint</td><td><span class="tag t-warn">Code quality</span></td><td>Style, bugs, complexity, types?</td><td>Ruff, mypy, pylint, SonarQube</td><td><span class="tag t-ok">lint:ruff</span></td></tr>
+    <tr><td>Resilience / Chaos / Fault-injection</td><td><span class="tag t-nonf">Reliability</span></td><td>Does it degrade gracefully when dependencies fail?</td><td>monkeypatch, Toxiproxy, Chaos Mesh</td><td><span class="tag t-ok">integration (503 test)</span></td></tr>
+    <tr><td>Recovery / DR</td><td><span class="tag t-nonf">Reliability</span></td><td>Can we restore from backup within RTO/RPO?</td><td>runbooks, game days</td><td>-</td></tr>
+    <tr><td>Usability</td><td><span class="tag t-nonf">UX</span></td><td>Can users accomplish tasks easily?</td><td>user sessions, SUS survey</td><td>-</td></tr>
+    <tr><td>Accessibility</td><td><span class="tag t-nonf">UX</span></td><td>WCAG 2.2 compliant for people with disabilities?</td><td>axe-core, pa11y, Lighthouse</td><td>(example below)</td></tr>
+    <tr><td>Compatibility / Cross-browser</td><td><span class="tag t-nonf">Portability</span></td><td>Works on all supported OS/browsers/Python versions?</td><td>tox/nox, CI matrix, BrowserStack</td><td>(example below)</td></tr>
+    <tr><td>Localization / i18n</td><td><span class="tag t-nonf">Portability</span></td><td>Correct translations, currency, dates?</td><td>Babel, pseudo-localization</td><td>-</td></tr>
+    <tr><td>Installation / Upgrade</td><td><span class="tag t-nonf">Portability</span></td><td>Clean install, upgrade and rollback work?</td><td>Docker build, migration tests</td><td><span class="tag t-ok">build:image</span></td></tr>
+    <tr><td>Compliance / Audit</td><td><span class="tag t-nonf">Governance</span></td><td>Meets regulatory/licence rules?</td><td>licence scanners, policy-as-code</td><td>-</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="unit">
+  <h2>Unit testing</h2>
+  <p><span class="tag t-func">Functional</span><span class="tag t-ok">White-box</span> Unit tests check the smallest testable part of the code (a function or class) <b>in isolation</b>. They run in milliseconds, pinpoint the exact failure, and act as living documentation.</p>
+  <div class="two-col">
+    <div class="callout ok"><p><b>Good unit tests are F.I.R.S.T.</b>: <b>F</b>ast, <b>I</b>ndependent, <b>R</b>epeatable, <b>S</b>elf-validating, <b>T</b>imely. Each follows <b>Arrange → Act → Assert</b>.</p></div>
+    <div class="callout warn"><p>A unit test should not touch the network, filesystem or a real database. If it does, it is an integration test. Replace those dependencies with <a href="#doubles">test doubles</a>.</p></div>
+  </div>
+  <h3>Example 1: pure functions with boundary-value analysis</h3>
+  <p>The tariff has slab edges at 100, 300 and 500 kWh. Bugs cluster at boundaries, so the tests check values just below, exactly on, and just above each edge.</p>
+  <!--FILE:tests/unit/test_tariff.py-->
+  <h3>Example 2: isolating business logic with mocks</h3>
+  <p><code>BillingService</code> depends on a repository. Replacing it with a <code>Mock</code> lets us check the business rules alone, and also check the interaction, for example "invalid input never reaches the DB" (<code>assert_not_called</code>).</p>
+  <!--FILE:tests/unit/test_service.py-->
+</section>
+
+<!-- =============================================================== -->
+<section id="integration">
+  <h2>Integration testing</h2>
+  <p><span class="tag t-func">Functional</span><span class="tag t-ok">Grey-box</span> Integration tests check that modules work together correctly across their interfaces: HTTP ↔ Flask routes ↔ service ↔ SQLite. They catch problems unit tests cannot, such as wrong SQL, serialisation mismatches, missing error handlers and transaction problems.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Strategy</th><th>How</th><th>Pros / cons</th></tr>
+    <tr><td>Big-bang</td><td>Integrate everything at once, then test</td><td>Simple, but failures are hard to localise</td></tr>
+    <tr><td>Top-down</td><td>Start from the UI/API, stub lower layers</td><td>Early skeleton demo; needs many stubs</td></tr>
+    <tr><td>Bottom-up</td><td>Start from DB/repository, add layers upward</td><td>Solid foundations; UI is tested last</td></tr>
+    <tr><td>Sandwich / hybrid</td><td>Both directions at once</td><td>Fast feedback for big teams; more coordination</td></tr>
+    <tr><td>Incremental (CI)</td><td>Each merge adds to an always-integrated mainline</td><td>The modern default with trunk-based development</td></tr>
+  </table></div>
+  <h3>Example 1: repository ↔ real database</h3>
+  <!--FILE:tests/integration/test_repository_db.py-->
+  <h3>Example 2: HTTP API ↔ service ↔ DB, plus fault injection</h3>
+  <p>The last test is a small <b>resilience test</b>. It makes the database raise <code>OperationalError</code> and checks that the API returns a clean <code>503</code> rather than crashing.</p>
+  <!--FILE:tests/integration/test_api.py-->
+  <h3>Shared fixtures</h3>
+  <p>Fixtures in <code>conftest.py</code> give every test a fresh app and database. The <code>live</code> fixture lets the same smoke test run in-process on a laptop, or against a real URL when <code>BASE_URL</code> is set in CI. A collection hook also adds a marker to each test based on its folder, so <code>pytest -m "unit or regression"</code> works.</p>
+  <!--FILE:tests/conftest.py-->
+</section>
+
+<!-- =============================================================== -->
+<section id="system">
+  <h2>System &amp; end-to-end (E2E) testing</h2>
+  <p><span class="tag t-func">Functional</span><span class="tag t-ok">Black-box</span> System testing checks the <b>complete, deployed</b> product against its requirements. E2E tests follow a real user journey through every layer: network, container, web server, app and DB. In the pipeline they run against the Docker image just built, started as a GitLab <code>service</code>.</p>
+  <!--FILE:tests/e2e/test_customer_journey.py-->
+  <h3>UI end-to-end (for web front-ends)</h3>
+  <p>If the product has a browser UI, Playwright is the modern choice. Here is an equivalent journey for a hypothetical billing portal:</p>
+  <div class="snippet"><pre><code class="language-python"># pip install pytest-playwright &amp;&amp; playwright install chromium
+from playwright.sync_api import Page, expect
+
+def test_customer_sees_bill(page: Page, base_url):
+    page.goto(f"{base_url}/login")
+    page.get_by_label("Meter number").fill("MH100001")
+    page.get_by_role("button", name="View bill").click()
+    expect(page.get_by_test_id("bill-total")).to_have_text("₹1,076.25")
+    page.screenshot(path="reports/bill.png", full_page=True)</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="smoke">
+  <h2>Smoke &amp; sanity testing</h2>
+  <div class="two-col">
+    <div class="card"><h4>Smoke ("build verification")</h4><p>A broad, shallow check of the most critical paths right after a build or deployment. If smoke fails, the build is rejected and no deeper tests are run.</p></div>
+    <div class="card"><h4>Sanity</h4><p>A narrow, deep check of the area that just changed (a bug fix or small feature) before running the full regression. Often unscripted. Example: <code>pytest -k "bug_117"</code>.</p></div>
+  </div>
+  <!--FILE:tests/smoke/test_smoke.py-->
+  <p>The pipeline runs the smoke suite twice: once against the freshly built container (<code>system:smoke</code>), and once after deploying to staging (<code>smoke:staging</code>).</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="regression">
+  <h2>Regression testing</h2>
+  <p><span class="tag t-func">Functional</span> Regression testing re-runs existing tests after a change to confirm that <b>features which used to work still work</b>. In CI, every test suite acts as a regression suite. This project adds two dedicated techniques:</p>
+  <ol>
+    <li><b>Golden master / snapshot testing</b>: outputs for a set of representative inputs are approved once and saved (<code>golden_bills.json</code>). Any later difference fails until a human reviews it and regenerates the baseline.</li>
+    <li><b>Bug-regression tests</b>: every production defect gets a test named after its ticket (BUG-101, BUG-117…), so a fixed bug cannot quietly come back.</li>
+  </ol>
+  <!--FILE:tests/regression/test_regression.py-->
+  <details><summary>Golden baseline generator &amp; data</summary><div class="inner">
+  <!--FILE:tests/regression/generate_golden.py-->
+  <!--FILE:tests/regression/golden_bills.json-->
+  </div></details>
+  <div class="table-wrap"><table>
+    <tr><th>Regression strategy</th><th>When</th></tr>
+    <tr><td>Retest all</td><td>Every pipeline. Affordable when the suite runs in under 10 minutes.</td></tr>
+    <tr><td>Regression test selection</td><td>Large suites: run only tests affected by the diff (<code>pytest-testmon</code>, GitLab <code>rules:changes</code>).</td></tr>
+    <tr><td>Test prioritisation</td><td>Run the highest-risk and most recently failed tests first (<code>pytest --ff</code>).</td></tr>
+    <tr><td>Visual regression</td><td>UI screenshots compared pixel by pixel (Playwright <code>toHaveScreenshot</code>, Percy).</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="acceptance">
+  <h2>Acceptance testing: UAT, BDD, alpha/beta</h2>
+  <p><span class="tag t-func">Functional</span><span class="tag t-ok">Black-box</span> Acceptance testing decides whether the system is <b>ready for the business to accept</b>. Variants:</p>
+  <div class="cards">
+    <div class="card"><h4>UAT</h4><p>End users confirm that real workflows work in a production-like environment.</p></div>
+    <div class="card"><h4>BAT / BDD</h4><p>Business acceptance criteria written in Gherkin (<i>Given/When/Then</i>) and run automatically.</p></div>
+    <div class="card"><h4>OAT</h4><p>Operational acceptance: backups, monitoring, failover, runbooks.</p></div>
+    <div class="card"><h4>Contract / Regulatory</h4><p>Meets the signed contract or the law (for example, an electricity regulator's tariff orders).</p></div>
+    <div class="card"><h4>Alpha</h4><p>Internal users test a feature-complete build in-house.</p></div>
+    <div class="card"><h4>Beta / Canary</h4><p>A small share of real users get the new version before full rollout.</p></div>
+  </div>
+  <h3>Executable specification (Gherkin)</h3>
+  <p>Product owners can read and sign off this file. Note how the <i>Scenario Outline</i> table reuses the boundary values from the unit tests in business language.</p>
+  <!--FILE:tests/acceptance/features/billing.feature-->
+  <h3>Step definitions (pytest-bdd)</h3>
+  <!--FILE:tests/acceptance/test_billing_bdd.py-->
+</section>
+
+<!-- =============================================================== -->
+<section id="contract">
+  <h2>API &amp; contract testing</h2>
+  <p><span class="tag t-func">Functional</span> <b>API testing</b> checks endpoints directly: status codes, payloads, headers and error handling. <b>Contract testing</b> pins down the <i>shape</i> of responses that consumers (mobile app, portal, other microservices) rely on. Renaming <code>total</code> to <code>amount</code> would pass every functional test but break every client. The contract test catches it.</p>
+  <!--FILE:tests/contract/test_api_contract.py-->
+  <div class="callout"><p><b>Consumer-driven contracts</b> (Pact) go one step further. Each consumer publishes the interactions it expects, and the provider's pipeline verifies all of them before deploying. <b>Schemathesis</b> can also generate API tests automatically from <code>docs/openapi.yaml</code>: <code>schemathesis run docs/openapi.yaml --base-url=$APP_URL</code>.</p></div>
+  <details><summary>OpenAPI specification used by contract tooling and the ZAP API scan</summary><div class="inner"><!--FILE:docs/openapi.yaml--></div></details>
+</section>
+
+<!-- =============================================================== -->
+<section id="exploratory">
+  <h2>Exploratory, ad-hoc &amp; monkey testing</h2>
+  <p>These are human-driven and unscripted. The tester designs and runs tests at the same time, learning as they go. They find bugs that scripted tests miss: usability problems, odd states and wrong assumptions.</p>
+  <div class="snippet"><pre><code class="language-plaintext">SESSION CHARTER (time-boxed: 60 min)
+Explore : meter-reading submission
+With    : extreme values, rapid repeated submits, two browser tabs, slow network
+To find : data-integrity bugs, race conditions, confusing error messages
+Notes   : - Submitting 1250 twice in 200 ms created two rows → BUG-155 (idempotency key)
+          - Error "value must be a non-negative integer" shown for "1,250" → UX ticket
+Bugs: 1   Questions: 2   Coverage: readings API, bill API</code></pre></div>
+  <p><b>Ad-hoc</b> testing has no charter at all. <b>Monkey</b> testing sends random input; automating it is <a href="#fuzz">fuzz testing</a>.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="performance">
+  <h2>Performance testing</h2>
+  <p><span class="tag t-nonf">Non-functional</span> Measures speed, throughput, stability and resource use under load. Always state an <b>SLA</b> first, for example "p95 latency &lt; 500 ms and errors &lt; 1% at 30 concurrent users".</p>
+  <div class="table-wrap"><table>
+    <tr><th>Type</th><th>Load pattern</th><th>Finds</th><th>Run in this project</th></tr>
+    <tr><td><b>Load</b></td><td>Expected peak, steady</td><td>SLA breaches under normal conditions</td><td><code>-u 30 -r 10 -t 60s</code></td></tr>
+    <tr><td><b>Stress</b></td><td>Ramp well beyond capacity</td><td>Breaking point, failure mode, recovery</td><td><code>LOAD_PROFILE=stress</code></td></tr>
+    <tr><td><b>Spike</b></td><td>Sudden burst (10 → 300 users)</td><td>Autoscaling lag, queue overflow</td><td><code>LOAD_PROFILE=spike</code></td></tr>
+    <tr><td><b>Soak / endurance</b></td><td>Moderate load for hours</td><td>Memory leaks, connection/handle exhaustion</td><td><code>LOAD_PROFILE=soak</code></td></tr>
+    <tr><td><b>Volume</b></td><td>Huge data set (millions of rows)</td><td>Slow queries, missing indexes</td><td>seed DB, then load test</td></tr>
+    <tr><td><b>Scalability</b></td><td>Same load, more instances</td><td>Whether throughput scales linearly</td><td>repeat with more replicas</td></tr>
+    <tr><td><b>Benchmark</b></td><td>Single function, many iterations</td><td>Code-level slow-downs between commits</td><td><code>pytest --benchmark-only</code></td></tr>
+  </table></div>
+  <h3>Load, stress, spike and soak with Locust</h3>
+  <!--FILE:tests/performance/locustfile.py-->
+  <h3>SLA gate: make the pipeline fail on slow builds</h3>
+  <p>Locust writes CSV statistics. This script reads them and exits non-zero if p95 latency or the error rate breaks the SLA, which turns a performance report into a <b>quality gate</b>.</p>
+  <!--FILE:tests/performance/check_thresholds.py-->
+  <h3>Micro-benchmarks</h3>
+  <!--FILE:tests/performance/test_benchmark.py-->
+  <div class="callout warn"><p>Shared CI runners have noisy neighbours, so keep latency thresholds generous in CI. Run serious capacity tests on dedicated, production-sized infrastructure.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="security">
+  <h2>Security testing overview</h2>
+  <p><span class="tag t-sec">Security</span> In DevSecOps, security checks run in every pipeline, and each one covers a different blind spot:</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>SAST</th><th>DAST</th><th>IAST</th><th>SCA</th><th>Secret detection</th><th>Container / IaC</th></tr>
+    <tr><th>Looks at</th><td>Source code</td><td>Running app (HTTP)</td><td>Running app (instrumented)</td><td>Dependency manifests</td><td>Git history &amp; files</td><td>Image layers / config</td></tr>
+    <tr><th>Box</th><td>White</td><td>Black</td><td>Grey</td><td>White</td><td>White</td><td>White</td></tr>
+    <tr><th>When</th><td>Every commit</td><td>After deploy to test env</td><td>During functional tests</td><td>Every commit + daily</td><td>Every commit / pre-commit</td><td>After build</td></tr>
+    <tr><th>Finds</th><td>SQLi, command injection, weak crypto, hard-coded secrets</td><td>Missing headers, XSS, injection, misconfig, info leaks</td><td>Exact vulnerable line triggered at runtime</td><td>Known CVEs (e.g. Flask PYSEC-2026-2151)</td><td>API keys, tokens, passwords</td><td>OS CVEs, root user, open ports</td></tr>
+    <tr><th>False positives</th><td>Medium–high</td><td>Low–medium</td><td>Low</td><td>Low</td><td>Medium</td><td>Low</td></tr>
+    <tr><th>Tools</th><td>Bandit, Semgrep, GitLab SAST</td><td>OWASP ZAP, Burp</td><td>Contrast</td><td>pip-audit, GitLab Dep. Scanning</td><td>Gitleaks</td><td>Trivy, Checkov</td></tr>
+    <tr><th>Job here</th><td><code>sast:bandit</code><br><code>sast:semgrep-custom</code><br><code>semgrep-sast</code></td><td><code>dast:zap-baseline</code><br><code>dast:zap-api-scan</code></td><td>-</td><td><code>sca:pip-audit</code></td><td><code>secret_detection</code></td><td><code>container_scanning</code></td></tr>
+  </table></div>
+  <h3>Security tests as ordinary pytest cases</h3>
+  <p>Scanners find generic issues. Your own tests prove that <i>your</i> controls work: input validation blocks SQLi and XSS payloads, security headers are present, payload size is limited, and errors do not leak secrets.</p>
+  <!--FILE:tests/security/test_security.py-->
+</section>
+
+<!-- =============================================================== -->
+<section id="sast">
+  <h2>SAST: static application security testing</h2>
+  <p>SAST analyses source code <b>without running it</b>, looking for dangerous patterns using data flow (taint analysis: untrusted input reaching a dangerous "sink"). It is the most shifted-left security test: findings appear in the merge request before the code is merged.</p>
+  <h3>What SAST catches: insecure vs secure code</h3>
+  <p>The repo contains <code>security/sast_demo/insecure_examples.py</code>, which is <b>deliberately vulnerable</b> for training. It is excluded from the real scans, and the manual job <code>sast:demo-insecure-code</code> shows what Bandit reports.</p>
+  <!--FILE:security/sast_demo/insecure_examples.py-->
+  <div class="table-wrap"><table>
+    <tr><th>Bandit ID</th><th>Vulnerability</th><th>Insecure</th><th>Secure fix (as used in <code>powerbill/</code>)</th></tr>
+    <tr><td>B608</td><td>SQL injection (CWE-89)</td><td><code>execute(f"... '{x}'")</code></td><td><code>execute("... = ?", (x,))</code></td></tr>
+    <tr><td>B602</td><td>OS command injection (CWE-78)</td><td><code>subprocess.call(cmd, shell=True)</code></td><td><code>subprocess.run(["ping", "-c", "1", host])</code> + allow-list</td></tr>
+    <tr><td>B301</td><td>Insecure deserialisation (CWE-502)</td><td><code>pickle.loads(untrusted)</code></td><td><code>json.loads</code> + schema validation</td></tr>
+    <tr><td>B506</td><td>Unsafe YAML</td><td><code>yaml.load(text)</code></td><td><code>yaml.safe_load(text)</code></td></tr>
+    <tr><td>B324</td><td>Weak hash (CWE-327)</td><td><code>hashlib.md5(pw)</code></td><td><code>argon2</code> / <code>bcrypt</code> / <code>hashlib.scrypt</code></td></tr>
+    <tr><td>B501 / B113</td><td>TLS off / no timeout</td><td><code>requests.get(url, verify=False)</code></td><td><code>requests.get(url, timeout=10)</code></td></tr>
+    <tr><td>B105</td><td>Hard-coded password (CWE-798)</td><td><code>DB_PASSWORD = "..."</code></td><td><code>os.environ["DB_PASSWORD"]</code> / Vault / GitLab masked variable</td></tr>
+    <tr><td>B307</td><td>Code injection (CWE-95)</td><td><code>eval(expr)</code></td><td><code>ast.literal_eval</code> or a real parser</td></tr>
+  </table></div>
+  <h3>Custom Semgrep rules</h3>
+  <p>Generic rule sets don't know your conventions. Custom rules encode team-specific policies, such as "every <code>requests</code> call must have a timeout".</p>
+  <!--FILE:.semgrep/rules.yml-->
+  <h3>SAST in the pipeline</h3>
+  <div class="snippet"><pre><code class="language-yaml">include:
+  - template: Jobs/SAST.gitlab-ci.yml        # GitLab's semgrep-sast → MR security widget
+
+sast:bandit:
+  script:
+    - bandit -r powerbill -c pyproject.toml -f json -o bandit-report.json || true
+    - bandit -r powerbill -c pyproject.toml --severity-level medium   # gate
+
+sast:semgrep-custom:
+  image: semgrep/semgrep:latest
+  script:
+    - semgrep scan --config p/python --config .semgrep/rules.yml --error
+      --gitlab-sast -o gl-sast-semgrep-custom.json powerbill
+  artifacts:
+    reports:
+      sast: gl-sast-semgrep-custom.json      # shows up in the Security tab</code></pre></div>
+  <div class="callout"><p><b>Triage:</b> treat findings like bugs. Fix true positives. Suppress false positives inline with a reason (<code># nosec B311 - test data only</code>) so the suppression is reviewed in the MR.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="dast">
+  <h2>DAST: dynamic application security testing</h2>
+  <p>DAST attacks the <b>running</b> application from the outside, the way a real attacker would. It knows nothing about the source code, so it finds runtime and configuration problems SAST cannot see: missing security headers, verbose errors, cookie flags, server banners, and injection that only shows up at runtime.</p>
+  <div class="flow"><span>build:image</span><i>→</i><span>container started as CI <code>service</code> (alias <b>billing-app</b>)</span><i>→</i><span>ZAP spider / passive scan</span><i>→</i><span>active attacks from OpenAPI</span><i>→</i><span>HTML + JSON report</span></div>
+  <div class="cards">
+    <div class="card"><h4>ZAP baseline (passive)</h4><p>Spiders the app and inspects every response without attacking it. Safe and quick (about 1–2 min), so it runs on every MR.</p></div>
+    <div class="card"><h4>ZAP API scan (active)</h4><p>Imports <code>openapi.yaml</code> and fires injection, XSS, path-traversal and similar payloads at every operation. Only ever run it against a disposable environment.</p></div>
+    <div class="card"><h4>ZAP full scan</h4><p>Spider plus AJAX spider plus active scan of a web UI. Takes longer, so it suits nightly schedules.</p></div>
+  </div>
+  <h3>ZAP rule configuration</h3>
+  <p>Decides which alerts fail the build (<code>FAIL</code>), which are warnings (<code>WARN</code>), and which are accepted risks (<code>IGNORE</code>), each with a written reason.</p>
+  <!--FILE:.zap/rules.tsv-->
+  <h3>DAST jobs</h3>
+  <div class="snippet"><pre><code class="language-yaml">.zap:
+  stage: dast
+  services:
+    - name: $IMAGE_TAG          # the image built in this pipeline
+      alias: billing-app
+  image:
+    name: ghcr.io/zaproxy/zaproxy:stable
+    entrypoint: [""]
+  before_script:
+    - mkdir -p /zap/wrk &amp;&amp; cp .zap/rules.tsv docs/openapi.yaml /zap/wrk/
+    - python3 ci/wait_for_http.py "$APP_URL/health" 90
+
+dast:zap-baseline:
+  extends: .zap
+  script:
+    - zap-baseline.py -t "$APP_URL" -c rules.tsv -I -r zap-baseline.html -J zap-baseline.json
+
+dast:zap-api-scan:
+  extends: .zap
+  script:
+    - zap-api-scan.py -t openapi.yaml -f openapi -O "$APP_URL" -c rules.tsv -I -r zap-api.html</code></pre></div>
+  <p>The app's defence is the <code>add_security_headers</code> hook in <code>powerbill/api.py</code> (<code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Content-Security-Policy</code> and others), plus a global error handler that never returns stack traces. Those are exactly the things ZAP checks for.</p>
+  <div class="callout bad"><p>Only scan systems you own or have <b>written authorisation</b> to test. Never point an active scan at production or a third-party site.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="sca">
+  <h2>SCA, secret detection, container &amp; IaC scanning</h2>
+  <h3>Software composition analysis (dependency scanning)</h3>
+  <p>Over 80% of a typical application's code comes from open-source packages. <code>pip-audit</code> checks every pinned dependency, including transitive ones, against the PyPI advisory and OSV databases.</p>
+  <div class="callout ok"><p><b>Real result while building this guide:</b> <code>pip-audit</code> flagged <code>flask 3.1.2 → PYSEC-2026-2151 (fixed in 3.1.3)</code>. Bumping the pin fixed it, which is exactly the loop the <code>sca:pip-audit</code> job enforces.</p></div>
+  <div class="snippet"><pre><code class="language-plaintext">$ pip-audit -r requirements.txt
+Found 1 known vulnerability in 1 package
+Name  Version ID              Fix Versions
+----- ------- --------------- ------------
+flask 3.1.2   PYSEC-2026-2151 3.1.3</code></pre></div>
+  <h3>Secret detection</h3>
+  <p>GitLab's <code>Secret-Detection</code> template runs Gitleaks across the repository. Also add it as a <b>pre-commit hook</b>, so a secret never reaches the remote. Once a secret is pushed, rotate it, because deleting the commit is not enough.</p>
+  <div class="snippet"><pre><code class="language-yaml"># .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks: [{id: gitleaks}]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.2
+    hooks: [{id: ruff}, {id: ruff-format}]</code></pre></div>
+  <h3>Container scanning</h3>
+  <p>Trivy (GitLab template <code>Container-Scanning</code>) scans the built image for OS-package and library CVEs. Hardening practices that keep it clean, all used in the project Dockerfile: a slim base image, a non-root user, no build tools in the final image, and a <code>HEALTHCHECK</code>.</p>
+  <!--FILE:Dockerfile-->
+  <h3>Infrastructure-as-code scanning</h3>
+  <p>If you deploy with Terraform, Kubernetes or Helm, scan those files too:</p>
+  <div class="snippet"><pre><code class="language-yaml">iac:checkov:
+  stage: test
+  image: bridgecrew/checkov:latest
+  script:
+    - checkov -d . --framework dockerfile,kubernetes,terraform --output junitxml > checkov.xml
+  artifacts:
+    reports: {junit: checkov.xml}</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="fuzz">
+  <h2>Property-based &amp; fuzz testing</h2>
+  <p>Example-based tests check the cases you <i>thought of</i>. <b>Property-based testing</b> states rules (invariants) that must hold for <i>every</i> input, and Hypothesis generates hundreds of inputs to try to break them. When it finds a failure, it <b>shrinks</b> the input to the smallest failing example. <b>Fuzzing</b> sends random or malformed input to an interface and checks that it never crashes (500).</p>
+  <div class="cards">
+    <div class="card"><h4>Monotonicity</h4><p>Using more electricity never makes the bill cheaper.</p></div>
+    <div class="card"><h4>Bounds</h4><p>The charge always lies between units × cheapest rate and units × dearest rate.</p></div>
+    <div class="card"><h4>Consistency</h4><p>Total = energy + fixed + tax, always to exactly 2 decimals.</p></div>
+    <div class="card"><h4>Round-trip / inverse</h4><p><code>units_consumed(p, p + d) == d</code></p></div>
+    <div class="card"><h4>Robustness (fuzz)</h4><p>Any JSON or raw bytes sent to the API gives a 4xx response, never a 5xx.</p></div>
+  </div>
+  <!--FILE:tests/property/test_properties.py-->
+</section>
+
+<!-- =============================================================== -->
+<section id="resilience">
+  <h2>Resilience, chaos &amp; recovery testing</h2>
+  <p><span class="tag t-nonf">Reliability</span> Systems fail. These tests check that they fail <b>gracefully</b>, with clear errors, timeouts, retries and circuit breakers, and that they recover.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Level</th><th>Technique</th><th>Example</th></tr>
+    <tr><td>Code</td><td>Fault injection with mocks/monkeypatch</td><td><code>test_database_outage_returns_503</code> (in this project)</td></tr>
+    <tr><td>Network</td><td>Toxiproxy: add latency, drop connections</td><td>Bill API must time out in &lt; 2 s when the DB is slow</td></tr>
+    <tr><td>Platform</td><td>Chaos Mesh / Litmus / AWS FIS: kill pods, fill disks</td><td>Kill 1 of 3 replicas during a load test. Error rate must stay &lt; 1%.</td></tr>
+    <tr><td>Recovery / DR</td><td>Game days, backup restore drills</td><td>Restore last night's backup and check that RPO ≤ 15 min and RTO ≤ 1 h</td></tr>
+  </table></div>
+  <div class="snippet"><pre><code class="language-python"># Network chaos with Toxiproxy (integration environment)
+from toxiproxy import Toxiproxy
+
+def test_bill_api_survives_slow_database(live_only):
+    proxy = Toxiproxy().get_proxy("postgres")
+    proxy.add_toxic(name="lag", type="latency", attributes={"latency": 3000})
+    try:
+        status, _, body = live_only.get("/api/customers/1/bill")
+        assert status in (200, 503)          # degraded, never hung or 500
+    finally:
+        proxy.destroy_toxic("lag")</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="other-nf">
+  <h2>Usability, accessibility, compatibility, localisation, installation</h2>
+  <h3>Usability testing</h3>
+  <p>Real users try realistic tasks ("find last month's bill and pay it") while observers note hesitation and errors. Metrics: task success rate, time on task, error count, and the System Usability Scale (SUS) score. Five users typically uncover about 85% of usability problems.</p>
+  <h3>Accessibility testing (WCAG 2.2)</h3>
+  <p>Checks the product can be used with screen readers, keyboard-only navigation, zoom and high contrast. Automated tools catch about 30–40% of issues. The rest needs manual testing with NVDA, JAWS or VoiceOver.</p>
+  <div class="snippet"><pre><code class="language-python"># pip install axe-playwright-python
+from axe_playwright_python.sync_playwright import Axe
+
+def test_bill_page_has_no_critical_a11y_violations(page, base_url):
+    page.goto(f"{base_url}/bill")
+    results = Axe().run(page)
+    critical = [v for v in results.response["violations"] if v["impact"] in ("critical", "serious")]
+    assert not critical, results.generate_report()</code></pre></div>
+  <h3>Compatibility testing</h3>
+  <p>Checks that the software works on every supported Python version, OS, browser and device. In GitLab, a <code>parallel:matrix</code> runs the same job on several versions:</p>
+  <div class="snippet"><pre><code class="language-yaml">test:compatibility:
+  image: python:$PY_VERSION-slim
+  parallel:
+    matrix:
+      - PY_VERSION: ["3.11", "3.12", "3.13"]
+  script:
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - pytest tests/unit tests/integration</code></pre></div>
+  <p>For browsers, use Playwright projects (Chromium, Firefox, WebKit) or a device cloud such as BrowserStack.</p>
+  <h3>Localisation &amp; internationalisation</h3>
+  <p>Covers translations, currency formats (₹1,076.25 vs 1.076,25 €), dates, right-to-left layouts and text expansion. <b>Pseudo-localisation</b> (rendering "Bill" as "[Ƀíľľ~~~]") exposes hard-coded strings and truncated text.</p>
+  <h3>Installation / upgrade / migration testing</h3>
+  <p>The <code>build:image</code> job is itself an installation test, since the image must build from scratch on every commit. For databases, apply every migration to a copy of production-shaped data, then test the rollback.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="static">
+  <h2>Static analysis &amp; linting</h2>
+  <p>Static analysis finds bugs, style violations and complexity <b>without running the code</b>. It is the cheapest test there is. This project uses <b>Ruff</b> (a very fast linter and formatter), with the <code>S</code> (flake8-bandit) and <code>B</code> (bugbear) rule sets enabled. Results go to GitLab's <b>Code Quality</b> widget in the merge request.</p>
+  <!--FILE:pyproject.toml-->
+  <p class="muted">Add <code>mypy --strict</code> for type checking, and <code>radon cc -n C</code> to flag functions that are too complex.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="coverage">
+  <h2>Code coverage</h2>
+  <p>Coverage measures <b>which code ran</b> during tests. It shows what is <i>untested</i>, but it does <b>not</b> prove the tested code is correct. A test with no assertions still produces coverage.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Metric</th><th>Measures</th></tr>
+    <tr><td>Statement / line</td><td>Every line executed at least once</td></tr>
+    <tr><td>Branch / decision</td><td>Every <code>if</code> taken both true and false (enabled: <code>branch = true</code>)</td></tr>
+    <tr><td>Condition / MC/DC</td><td>Each boolean sub-condition independently affects the outcome (required for avionics, DO-178C)</td></tr>
+    <tr><td>Path</td><td>Every possible route through a function (often infeasible)</td></tr>
+  </table></div>
+  <p>Each test job writes its own <code>.coverage.&lt;job&gt;</code> file. The <code>coverage:combined</code> job merges them and enforces <code>--fail-under=90</code>. GitLab then shows covered and uncovered lines inline in the MR diff (Cobertura report). Actual result for this project:</p>
+  <div class="snippet"><pre><code class="language-plaintext">Name                      Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------
+powerbill\__init__.py         1      0      0      0   100%
+powerbill\api.py             79      1      4      1    98%   89
+powerbill\repository.py      32      0      0      0   100%
+powerbill\service.py         48      2     14      0    97%   63-64
+powerbill\tariff.py          55      0     14      1    99%   83->91
+---------------------------------------------------------------------
+TOTAL                       215      3     32      2    98%</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="mutation">
+  <h2>Mutation testing</h2>
+  <p>Mutation testing answers the question: <i>"who tests the tests?"</i>. A tool like <b>mutmut</b> makes small changes to the code (each changed copy is a <i>mutant</i>), for example <code>&lt;=</code> → <code>&lt;</code>, <code>ROUND_HALF_UP</code> → <code>ROUND_HALF_DOWN</code>, or <code>+</code> → <code>-</code>, and runs the tests against each one. A mutant that makes a test fail is <b>killed</b>, which is good. One that <b>survives</b> means no test would catch that bug.</p>
+  <div class="snippet"><pre><code class="language-plaintext">Mutation score = killed / (total − equivalent) × 100%
+
+Example surviving mutant → missing test:
+-    if units &lt;= lower:
++    if units &lt; lower:
+  Survived! → add a boundary test where units == slab edge.</code></pre></div>
+  <p>Mutation testing is slow (the full suite runs once per mutant), so the <code>security:mutation-testing</code> job runs on <b>scheduled pipelines</b> or manually. mutmut needs Linux (use WSL on Windows).</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="design">
+  <h2>Test design techniques</h2>
+  <h3>Equivalence partitioning (EP)</h3>
+  <p>Split inputs into groups the system should treat the same way, then test one value from each group.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Partition (units)</th><th>Valid?</th><th>Representative</th></tr>
+    <tr><td>&lt; 0</td><td>Invalid</td><td>-5 → BillingError</td></tr>
+    <tr><td>0 – 100</td><td>Valid, slab 1</td><td>50</td></tr>
+    <tr><td>101 – 300</td><td>Valid, slab 2</td><td>250</td></tr>
+    <tr><td>301 – 500</td><td>Valid, slab 3</td><td>450</td></tr>
+    <tr><td>&gt; 500</td><td>Valid, slab 4</td><td>1000</td></tr>
+    <tr><td>Non-integer ("100", 1.5, True)</td><td>Invalid</td><td>"100" → BillingError</td></tr>
+  </table></div>
+  <h3>Boundary value analysis (BVA)</h3>
+  <p>Test min−1, min, min+1, max−1, max and max+1 for each partition: <code>-1, 0, 1, 99, 100, 101, 299, 300, 301, 499, 500, 501</code>. That is exactly what <code>test_slab_boundaries</code> and the golden file do, and it is how BUG-101 was caught.</p>
+  <h3>Decision table: generating a bill</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Condition / Rule</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr>
+    <tr><td>Customer exists</td><td>N</td><td>Y</td><td>Y</td><td>Y</td></tr>
+    <tr><td>≥ 2 readings</td><td>-</td><td>N</td><td>Y</td><td>Y</td></tr>
+    <tr><td>Current ≥ previous</td><td>-</td><td>-</td><td>N</td><td>Y</td></tr>
+    <tr><th>Outcome</th><td>404</td><td>400</td><td>400</td><td>200 + bill</td></tr>
+  </table></div>
+  <h3>State transition</h3>
+  <div class="flow"><span>Registered</span><i>→ reading →</i><span>1 reading</span><i>→ reading →</i><span>Billable</span><i>→ bill →</i><span>Billed</span><i>| lower reading →</i><span>Rejected (400)</span></div>
+  <h3>Other techniques</h3>
+  <ul>
+    <li><b>Pairwise / all-pairs</b>: cover every pair of parameter values with far fewer combinations (<code>allpairspy</code>).</li>
+    <li><b>Error guessing</b>: draw on experience. Try empty strings, Unicode, huge numbers, SQL and XSS payloads, and double submits.</li>
+    <li><b>Use-case / scenario testing</b>: derive tests from user journeys (the E2E and BDD tests).</li>
+    <li><b>Statement / branch coverage</b>: white-box design that aims to execute every branch.</li>
+  </ul>
+</section>
+
+<!-- =============================================================== -->
+<section id="doubles">
+  <h2>Test doubles</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Double</th><th>What it does</th><th>Python example</th></tr>
+    <tr><td><b>Dummy</b></td><td>Passed around but never used</td><td><code>BillingService(repo=None)</code> for a method that ignores repo</td></tr>
+    <tr><td><b>Stub</b></td><td>Returns canned answers</td><td><code>repo.last_readings.return_value = [1250, 1000]</code></td></tr>
+    <tr><td><b>Spy</b></td><td>Records how it was called</td><td><code>Mock(wraps=real_repo)</code></td></tr>
+    <tr><td><b>Mock</b></td><td>Stub with expectations you verify</td><td><code>repo.add_customer.assert_called_once_with("Asha Rao", "MH100001")</code></td></tr>
+    <tr><td><b>Fake</b></td><td>Working lightweight implementation</td><td><code>Repository(":memory:")</code>, an in-memory SQLite DB</td></tr>
+  </table></div>
+  <div class="callout warn"><p>Don't over-mock. Mocking what you don't own (e.g. <code>requests</code> internals) makes tests brittle. Prefer fakes and integration tests at those boundaries.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="project">
+  <h2>The sample project: PowerBill</h2>
+  <p>A small but realistic <b>electricity billing REST API</b> written with Flask and SQLite. It registers customers, records meter readings, and calculates monthly bills using a slab (telescopic) tariff with a fixed charge and 5% electricity duty.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Slab (kWh)</th><th>Rate (₹/kWh)</th></tr>
+    <tr><td>0 – 100</td><td>3.00</td></tr>
+    <tr><td>101 – 300</td><td>4.50</td></tr>
+    <tr><td>301 – 500</td><td>6.00</td></tr>
+    <tr><td>above 500</td><td>7.50</td></tr>
+    <tr><td colspan="2">+ ₹50 fixed charge, + 5% duty on (energy + fixed), rounded half-up to the paisa</td></tr>
+  </table></div>
+  <h3>Repository layout</h3>
+  <div class="snippet"><pre><code class="language-plaintext">testing/
+├── powerbill/                  # application code
+│   ├── tariff.py               #   pure billing maths       → unit, property, mutation
+│   ├── service.py              #   business rules           → unit (mocks)
+│   ├── repository.py           #   SQLite persistence       → integration
+│   └── api.py                  #   Flask REST API           → integration, contract, e2e, DAST, load
+├── tests/
+│   ├── conftest.py             # shared fixtures + folder→marker hook
+│   ├── unit/                   # test_tariff.py, test_service.py
+│   ├── integration/            # test_repository_db.py, test_api.py (incl. fault injection)
+│   ├── regression/             # golden master + bug-regression tests
+│   ├── contract/               # JSON-schema API contracts
+│   ├── property/               # Hypothesis properties + API fuzzing
+│   ├── acceptance/             # BDD: features/billing.feature + steps
+│   ├── security/               # SQLi/XSS/headers/leak tests
+│   ├── smoke/                  # post-deploy checks (local or BASE_URL)
+│   ├── e2e/                    # full journeys against a live server
+│   └── performance/            # pytest-benchmark, Locust, SLA gate
+├── security/sast_demo/         # deliberately insecure code for SAST training
+├── .semgrep/rules.yml          # custom SAST rules
+├── .zap/rules.tsv              # DAST pass/fail policy
+├── ci/wait_for_http.py         # waits for the container before system tests
+├── docs/                       # this guide, its builder, openapi.yaml
+├── .gitlab-ci.yml              # the full pipeline
+├── Dockerfile · pyproject.toml · requirements*.txt</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="app-code">
+  <h2>Application code under test</h2>
+  <details open><summary>powerbill/tariff.py: billing maths</summary><div class="inner"><!--FILE:powerbill/tariff.py--></div></details>
+  <details><summary>powerbill/service.py: business rules</summary><div class="inner"><!--FILE:powerbill/service.py--></div></details>
+  <details><summary>powerbill/repository.py: SQLite persistence</summary><div class="inner"><!--FILE:powerbill/repository.py--></div></details>
+  <details><summary>powerbill/api.py: Flask REST API</summary><div class="inner"><!--FILE:powerbill/api.py--></div></details>
+  <details><summary>requirements.txt / requirements-dev.txt</summary><div class="inner"><!--FILE:requirements.txt--><!--FILE:requirements-dev.txt--></div></details>
+</section>
+
+<!-- =============================================================== -->
+<section id="run-local">
+  <h2>Running the tests locally</h2>
+  <div class="snippet"><pre><code class="language-bash"># 1. set up (Windows PowerShell: .venv\Scripts\Activate.ps1)
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+
+# 2. everything that runs in-process (about 10 s)
+pytest
+
+# 3. by test type: folders or markers
+pytest tests/unit                       # unit
+pytest tests/integration                # integration
+pytest -m "regression or contract"      # markers added automatically per folder
+pytest tests/acceptance -v              # BDD scenarios
+HYPOTHESIS_PROFILE=ci pytest tests/property   # 1000 examples per property
+
+# 4. coverage
+pytest --cov --cov-report=html          # open htmlcov/index.html
+
+# 5. against a live server (smoke + e2e)
+flask --app "powerbill.api:create_app()" run --port 8000      # terminal 1
+BASE_URL=http://127.0.0.1:8000 pytest tests/smoke tests/e2e   # terminal 2
+
+# 6. static analysis &amp; security
+ruff check . &amp;&amp; ruff format --check .
+bandit -r powerbill -c pyproject.toml
+bandit -r security/sast_demo                 # see SAST findings on insecure code
+pip-audit -r requirements.txt
+semgrep --config p/python --config .semgrep/rules.yml powerbill
+
+# 7. performance
+pytest tests/performance --benchmark-only
+pip install locust
+locust -f tests/performance/locustfile.py --headless -u 30 -r 10 -t 60s \
+       --host http://127.0.0.1:8000 --csv reports/locust
+python tests/performance/check_thresholds.py reports/locust_stats.csv
+
+# 8. DAST (Docker)
+docker build -t powerbill . &amp;&amp; docker run -d -p 8000:8000 powerbill
+docker run --rm --network host ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:8000
+
+# 9. rebuild this guide after changing code
+python docs/build_docs.py</code></pre></div>
+  <div class="callout ok"><p><b>Verified result</b> on Python 3.11: <b>124 passed</b> (2 e2e tests skipped without a server), and 5/5 smoke and e2e tests passed against a live server. Ruff and Bandit report no issues, pip-audit finds no vulnerabilities, and a 15-second Locust run gave p95 = 18 ms with 0 failures.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="gitlab">
+  <h2>The GitLab CI/CD pipeline</h2>
+  <p>Stages are ordered for <b>fast feedback</b>. Cheap checks run first and in parallel (<code>needs: []</code>), so a lint error fails within about 30 s. Jobs that need a running container wait for <code>build:image</code> and get the image as a GitLab <b>service</b>.</p>
+  <div class="pipeline" role="img" aria-label="Pipeline stages and jobs">
+    <div class="stage"><h5>1 · lint</h5><div class="job">lint:ruff</div></div>
+    <div class="stage"><h5>2 · test</h5>
+      <div class="job">test:unit</div><div class="job">test:integration</div><div class="job">test:regression</div>
+      <div class="job">test:contract</div><div class="job">test:property-fuzz</div><div class="job">test:acceptance-bdd</div>
+      <div class="job sec">test:security-functional</div><div class="job sec">sast:bandit</div><div class="job sec">sast:semgrep-custom</div>
+      <div class="job sec">semgrep-sast ⓖ</div><div class="job sec">secret_detection ⓖ</div><div class="job sec opt">sast:demo-insecure-code ⏵</div></div>
+    <div class="stage"><h5>3 · build</h5><div class="job">build:image</div></div>
+    <div class="stage"><h5>4 · security</h5><div class="job sec">sca:pip-audit</div><div class="job sec">container_scanning ⓖ</div><div class="job opt">security:mutation-testing ⏱</div></div>
+    <div class="stage"><h5>5 · system</h5><div class="job">system:smoke</div><div class="job">system:e2e</div></div>
+    <div class="stage"><h5>6 · dast</h5><div class="job sec">dast:zap-baseline</div><div class="job sec">dast:zap-api-scan</div></div>
+    <div class="stage"><h5>7 · performance</h5><div class="job perf">performance:benchmark</div><div class="job perf">performance:load-test</div><div class="job perf opt">performance:stress-spike ⏱</div></div>
+    <div class="stage"><h5>8 · report</h5><div class="job">coverage:combined</div><div class="job">pages</div></div>
+    <div class="stage"><h5>9 · deploy</h5><div class="job">deploy:staging</div><div class="job">smoke:staging</div></div>
+  </div>
+  <p class="muted">ⓖ = GitLab-provided template job · ⏵ = manual · ⏱ = scheduled pipeline or manual · dashed = allowed to fail</p>
+
+  <h3>Job reference</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Job</th><th>Test type</th><th>Tool</th><th>Fails the pipeline when…</th><th>GitLab report</th></tr>
+    <tr><td><code>lint:ruff</code></td><td>Static analysis</td><td>Ruff</td><td>Any lint/format violation</td><td>Code Quality widget</td></tr>
+    <tr><td><code>test:unit</code></td><td>Unit</td><td>pytest + mock</td><td>Any failing test</td><td>Tests tab (JUnit), coverage %</td></tr>
+    <tr><td><code>test:integration</code></td><td>Integration, fault-injection</td><td>pytest + SQLite + Flask client</td><td>Any failing test</td><td>JUnit</td></tr>
+    <tr><td><code>test:regression</code></td><td>Regression (golden + bug)</td><td>pytest</td><td>Output differs from baseline</td><td>JUnit</td></tr>
+    <tr><td><code>test:contract</code></td><td>Contract / API</td><td>jsonschema</td><td>Response shape changed</td><td>JUnit</td></tr>
+    <tr><td><code>test:property-fuzz</code></td><td>Property-based, fuzz</td><td>Hypothesis (1000 examples)</td><td>Invariant broken / 5xx</td><td>JUnit</td></tr>
+    <tr><td><code>test:acceptance-bdd</code></td><td>Acceptance / BDD</td><td>pytest-bdd</td><td>Scenario fails</td><td>JUnit</td></tr>
+    <tr><td><code>test:security-functional</code></td><td>Security (functional)</td><td>pytest</td><td>Control missing</td><td>JUnit</td></tr>
+    <tr><td><code>sast:bandit</code></td><td>SAST</td><td>Bandit</td><td>Medium/High finding</td><td>JSON artifact</td></tr>
+    <tr><td><code>sast:semgrep-custom</code></td><td>SAST (custom rules)</td><td>Semgrep</td><td>Any rule match</td><td>Security tab (SAST)</td></tr>
+    <tr><td><code>semgrep-sast</code>, <code>secret_detection</code></td><td>SAST, secrets</td><td>GitLab templates</td><td>(reports only)</td><td>MR security widget</td></tr>
+    <tr><td><code>build:image</code></td><td>Installation</td><td>Docker</td><td>Image fails to build</td><td>-</td></tr>
+    <tr><td><code>sca:pip-audit</code></td><td>SCA</td><td>pip-audit</td><td>Known CVE in a dependency</td><td>JSON artifact</td></tr>
+    <tr><td><code>container_scanning</code></td><td>Container security</td><td>Trivy</td><td>(reports HIGH+)</td><td>Security tab</td></tr>
+    <tr><td><code>security:mutation-testing</code></td><td>Mutation</td><td>mutmut</td><td>(informational)</td><td>Artifact</td></tr>
+    <tr><td><code>system:smoke</code> / <code>system:e2e</code></td><td>Smoke, System/E2E</td><td>pytest + requests vs container</td><td>Journey fails</td><td>JUnit</td></tr>
+    <tr><td><code>dast:zap-baseline</code></td><td>DAST (passive)</td><td>OWASP ZAP</td><td>Any FAIL rule in rules.tsv</td><td>HTML/JSON artifact</td></tr>
+    <tr><td><code>dast:zap-api-scan</code></td><td>DAST (active)</td><td>OWASP ZAP + OpenAPI</td><td>(allowed to fail; triage)</td><td>HTML/JSON artifact</td></tr>
+    <tr><td><code>performance:benchmark</code></td><td>Micro-benchmark</td><td>pytest-benchmark</td><td>Mean &gt; 1 ms</td><td>benchmark.json</td></tr>
+    <tr><td><code>performance:load-test</code></td><td>Load</td><td>Locust + SLA gate</td><td>p95 &gt; 500 ms or errors &gt; 1%</td><td>HTML + CSV</td></tr>
+    <tr><td><code>performance:stress-spike</code></td><td>Stress, spike</td><td>Locust LoadTestShape</td><td>(informational)</td><td>HTML + CSV</td></tr>
+    <tr><td><code>coverage:combined</code></td><td>Coverage gate</td><td>coverage.py</td><td>Total &lt; 90%</td><td>Cobertura (inline in MR diff)</td></tr>
+    <tr><td><code>pages</code></td><td>-</td><td>GitLab Pages</td><td>-</td><td>Publishes this guide + coverage</td></tr>
+    <tr><td><code>deploy:staging</code> / <code>smoke:staging</code></td><td>Post-deploy smoke</td><td>pytest vs $STAGING_URL</td><td>Staging unhealthy</td><td>Environment page</td></tr>
+  </table></div>
+
+  <h3>Runner prerequisites</h3>
+  <ul>
+    <li>A Docker executor runner. <code>build:image</code> uses Docker-in-Docker, so the runner needs <code>privileged = true</code> (or swap in Kaniko or Buildah).</li>
+    <li>The GitLab Container Registry enabled for the project (provides <code>$CI_REGISTRY_IMAGE</code>).</li>
+    <li>Optional CI/CD variables: <code>STAGING_URL</code> (enables the deploy stage), <code>MAX_P95_MS</code> (to tune the SLA gate).</li>
+    <li>For nightly mutation and stress tests, create a <b>pipeline schedule</b> (Build → Pipeline schedules).</li>
+    <li>The GitLab DAST and Dependency-Scanning templates need Ultimate. The ZAP and pip-audit jobs here give the same coverage on any tier.</li>
+  </ul>
+</section>
+
+<!-- =============================================================== -->
+<section id="gitlab-yaml">
+  <h2>.gitlab-ci.yml (complete)</h2>
+  <p>Key patterns used:</p>
+  <ul>
+    <li><b>Hidden templates</b> (<code>.python</code>, <code>.pytest</code>, <code>.with-app</code>, <code>.zap</code>) combined with <code>extends</code> keep the jobs DRY.</li>
+    <li><b><code>needs: []</code></b> lets test jobs start straight away instead of waiting for the previous stage (DAG pipeline).</li>
+    <li><b><code>services</code></b> run the freshly built image beside the test job, reachable at <code>http://billing-app:8000</code>.</li>
+    <li><b><code>artifacts:reports</code></b> (junit, coverage_report, codequality, sast) feed GitLab's MR widgets.</li>
+    <li><b><code>rules</code></b> keep slow jobs (mutation, stress) for schedules or manual runs.</li>
+    <li><b><code>parallel:matrix</code></b> runs stress and spike profiles side by side.</li>
+  </ul>
+  <!--FILE:.gitlab-ci.yml-->
+  <details><summary>ci/wait_for_http.py: readiness helper</summary><div class="inner"><!--FILE:ci/wait_for_http.py--></div></details>
+</section>
+
+<!-- =============================================================== -->
+<section id="gates">
+  <h2>Quality gates &amp; test metrics</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Gate</th><th>Threshold (this project)</th><th>Enforced by</th></tr>
+    <tr><td>All tests pass</td><td>100%</td><td>every pytest job</td></tr>
+    <tr><td>Line + branch coverage</td><td>≥ 90%</td><td><code>coverage:combined</code></td></tr>
+    <tr><td>Lint / format</td><td>0 violations</td><td><code>lint:ruff</code></td></tr>
+    <tr><td>SAST</td><td>0 Medium/High (Bandit), 0 ERROR (Semgrep)</td><td><code>sast:*</code></td></tr>
+    <tr><td>Dependencies</td><td>0 known CVEs</td><td><code>sca:pip-audit</code></td></tr>
+    <tr><td>DAST</td><td>0 FAIL-level alerts</td><td><code>dast:zap-baseline</code></td></tr>
+    <tr><td>Performance SLA</td><td>p95 &lt; 500 ms, errors &lt; 1%</td><td><code>performance:load-test</code></td></tr>
+    <tr><td>Mutation score</td><td>target ≥ 80% (informational)</td><td><code>security:mutation-testing</code></td></tr>
+  </table></div>
+  <p>To <b>block merges</b>, enable <i>Settings → Merge requests → Pipelines must succeed</i>. On Ultimate, add security approval policies too.</p>
+  <h3>Useful test metrics</h3>
+  <div class="cards">
+    <div class="card"><h4>Defect Removal Efficiency</h4><p>Bugs found before release ÷ (before + after) × 100. Aim for 95% or more.</p></div>
+    <div class="card"><h4>Defect density</h4><p>Defects per KLOC or per feature. Shows which modules need more tests.</p></div>
+    <div class="card"><h4>Escaped defects</h4><p>Bugs found in production. Each one should get a regression test.</p></div>
+    <div class="card"><h4>Flaky-test rate</h4><p>Tests that pass and fail without any code change. Quarantine and fix them quickly.</p></div>
+    <div class="card"><h4>Pipeline duration</h4><p>Keep MR feedback under 10 minutes or developers stop waiting for it.</p></div>
+    <div class="card"><h4>MTTR</h4><p>Mean time to repair a failing main-branch pipeline.</p></div>
+  </div>
+</section>
+
+<!-- =============================================================== -->
+<section id="artifacts">
+  <h2>Test plan, test cases &amp; bug reports</h2>
+  <h3>Test plan (IEEE 829 / ISO 29119, condensed)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Section</th><th>PowerBill example</th></tr>
+    <tr><td>Scope (in / out)</td><td>In: tariff, readings, billing API. Out: payment gateway, SMS notifications.</td></tr>
+    <tr><td>Approach</td><td>Pyramid: unit → integration → contract → system → DAST/perf; BDD for acceptance.</td></tr>
+    <tr><td>Environments</td><td>Local (in-process), CI (container service), Staging (prod-like).</td></tr>
+    <tr><td>Entry criteria</td><td>Build green, lint clean, story has acceptance criteria.</td></tr>
+    <tr><td>Exit criteria</td><td>All gates above pass; no open Sev-1/Sev-2 defects; PO sign-off on BDD scenarios.</td></tr>
+    <tr><td>Risks</td><td>Tariff change by regulator → golden baseline update; rounding disputes → BUG-117 test.</td></tr>
+    <tr><td>Deliverables</td><td>JUnit reports, coverage, SAST/DAST reports, load report, release notes.</td></tr>
+  </table></div>
+  <h3>Test case template</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Field</th><th>Example</th></tr>
+    <tr><td>ID / Title</td><td>TC-BILL-007 · Bill at exact slab boundary 100 kWh</td></tr>
+    <tr><td>Requirement</td><td>REQ-TARIFF-02 (first 100 units at ₹3.00)</td></tr>
+    <tr><td>Preconditions</td><td>Customer MH000002 registered</td></tr>
+    <tr><td>Steps</td><td>1. POST reading 0 · 2. POST reading 100 · 3. GET /bill</td></tr>
+    <tr><td>Test data</td><td>readings 0, 100</td></tr>
+    <tr><td>Expected</td><td>200; energy_charge 300.00; total 367.50</td></tr>
+    <tr><td>Priority / Type</td><td>High · Functional, boundary</td></tr>
+    <tr><td>Automated by</td><td><code>billing.feature</code> outline row 2; <code>test_slab_boundaries[100]</code></td></tr>
+  </table></div>
+  <h3>Requirements traceability matrix (RTM)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Requirement</th><th>Unit</th><th>Integration</th><th>Acceptance</th><th>Regression</th></tr>
+    <tr><td>REQ-TARIFF-02 slab pricing</td><td>test_slab_boundaries</td><td>test_full_billing_flow</td><td>Slab boundaries outline</td><td>golden_bills.json</td></tr>
+    <tr><td>REQ-TAX-01 5% duty, half-up</td><td>test_zero_consumption…</td><td>-</td><td>MH000003 row (372.23)</td><td>BUG-117</td></tr>
+    <tr><td>REQ-READ-03 monotonic readings</td><td>test_reading_lower_than_last…</td><td>-</td><td>-</td><td>BUG-130</td></tr>
+    <tr><td>REQ-SEC-01 input validation</td><td>test_invalid_meter…</td><td>test_error_responses_are_json</td><td>-</td><td>test_security.py</td></tr>
+  </table></div>
+  <h3>Bug report template</h3>
+  <div class="snippet"><pre><code class="language-plaintext">ID          : BUG-117
+Title       : Tax rounded down for 101 kWh (17.72 instead of 17.73)
+Severity    : High (financial)     Priority: P1
+Environment : staging, build 3f2a9c1, Python 3.12
+Steps       : 1. Register MH000003  2. Readings 0 and 101  3. GET /api/customers/{id}/bill
+Expected    : tax = 17.73 (5% of 354.50 = 17.725, half-up)
+Actual      : tax = 17.72
+Root cause  : Decimal.quantize default rounding is ROUND_HALF_EVEN
+Fix         : quantize(CENT, rounding=ROUND_HALF_UP) in tariff._money
+Regression  : tests/regression/test_regression.py::test_bug_117_tax_rounds_half_up_not_bankers
+Attachments : response.json, pipeline #1842 link</code></pre></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="lifecycle">
+  <h2>STLC &amp; defect lifecycle</h2>
+  <h3>Software Testing Life Cycle</h3>
+  <div class="flow"><span>Requirement analysis</span><i>→</i><span>Test planning</span><i>→</i><span>Test case design</span><i>→</i><span>Environment setup</span><i>→</i><span>Test execution</span><i>→</i><span>Test closure &amp; report</span></div>
+  <h3>Defect lifecycle</h3>
+  <div class="flow"><span>New</span><i>→</i><span>Triaged / Assigned</span><i>→</i><span>In progress</span><i>→</i><span>Fixed</span><i>→</i><span>Ready for retest</span><i>→</i><span>Verified</span><i>→</i><span>Closed</span></div>
+  <p class="muted">Side paths: Rejected (not a bug), Duplicate, Deferred (accepted risk), Reopened (retest failed).</p>
+  <div class="table-wrap"><table>
+    <tr><th>Severity (impact)</th><th>Priority (urgency)</th></tr>
+    <tr><td>S1 Critical: wrong bill amounts, data loss, security breach</td><td>P1: fix now / hot-fix</td></tr>
+    <tr><td>S2 Major: feature broken, workaround exists</td><td>P2: this sprint</td></tr>
+    <tr><td>S3 Minor: cosmetic or confusing message</td><td>P3: backlog</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="practices">
+  <h2>Best practices &amp; anti-patterns</h2>
+  <div class="two-col">
+    <div class="card"><h4>✅ Do</h4><ul>
+      <li>Write the test with (or before) the code: TDD's red → green → refactor.</li>
+      <li>One behaviour per test, with a descriptive name: <code>test_duplicate_meter_returns_409</code>.</li>
+      <li>Keep tests independent and give each a fresh fixture (<code>tmp_path</code>, in-memory DB).</li>
+      <li>Test behaviour through public interfaces, not private internals.</li>
+      <li>Add a regression test for every escaped bug.</li>
+      <li>Use money types (<code>Decimal</code>), never <code>float</code>, and test the rounding.</li>
+      <li>Keep the main branch green and fix broken builds first.</li>
+      <li>Treat test code as production code: review it and lint it.</li>
+    </ul></div>
+    <div class="card"><h4>❌ Avoid</h4><ul>
+      <li><b>Flaky tests</b> that depend on time, ordering, randomness or network. Use seeds, freezegun and fakes.</li>
+      <li><b>Sleep-based waits</b>: poll for readiness instead (<code>wait_for_http.py</code>).</li>
+      <li><b>Assertion-free tests</b> that only produce coverage.</li>
+      <li><b>Over-mocking</b>, where the test only proves the mock works.</li>
+      <li><b>Shared mutable state</b> between tests.</li>
+      <li><b>Ignoring security findings</b> without a written reason.</li>
+      <li><b>Ice-cream cone</b>: mostly slow UI and manual tests.</li>
+      <li>Running DAST or load tests against <b>production</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- =============================================================== -->
+<section id="cheatsheet">
+  <h2>pytest cheat sheet</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Command</th><th>Purpose</th></tr>
+    <tr><td><code>pytest -x</code></td><td>Stop at first failure</td></tr>
+    <tr><td><code>pytest --lf</code> / <code>--ff</code></td><td>Run only last-failed / failed-first</td></tr>
+    <tr><td><code>pytest -k "slab and not custom"</code></td><td>Select by name expression</td></tr>
+    <tr><td><code>pytest -m "unit or regression"</code></td><td>Select by marker</td></tr>
+    <tr><td><code>pytest -n auto</code></td><td>Parallel (pytest-xdist)</td></tr>
+    <tr><td><code>pytest --durations=10</code></td><td>Show slowest tests</td></tr>
+    <tr><td><code>pytest --pdb</code></td><td>Debugger on failure</td></tr>
+    <tr><td><code>pytest --cov --cov-report=term-missing</code></td><td>Coverage with missing lines</td></tr>
+    <tr><td><code>pytest --junitxml=report.xml</code></td><td>CI-readable results</td></tr>
+    <tr><td><code>pytest -p no:randomly</code> / <code>-p randomly</code></td><td>Control random ordering (pytest-randomly) to expose hidden coupling</td></tr>
+  </table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="glossary">
+  <h2>Glossary</h2>
+  <div class="table-wrap"><table>
+    <tr><td><b>AAA</b></td><td>Arrange-Act-Assert test structure</td></tr>
+    <tr><td><b>BDD</b></td><td>Behaviour-Driven Development; specs in Given/When/Then</td></tr>
+    <tr><td><b>CVE / CWE</b></td><td>Common Vulnerabilities and Exposures (a specific flaw) / Common Weakness Enumeration (a class of flaw)</td></tr>
+    <tr><td><b>DAG pipeline</b></td><td>Jobs start when their <code>needs</code> finish, not when the whole previous stage finishes</td></tr>
+    <tr><td><b>Fixture</b></td><td>Reusable setup/teardown supplied to tests (pytest)</td></tr>
+    <tr><td><b>Flaky test</b></td><td>Non-deterministic test outcome without code change</td></tr>
+    <tr><td><b>Golden master</b></td><td>Approved output snapshot used as a regression oracle</td></tr>
+    <tr><td><b>Oracle</b></td><td>The source of truth that says what the expected result is</td></tr>
+    <tr><td><b>OWASP Top 10</b></td><td>The most critical web-app security risks (Injection, Broken Access Control…)</td></tr>
+    <tr><td><b>p95 latency</b></td><td>95% of requests finish faster than this value</td></tr>
+    <tr><td><b>SBOM</b></td><td>Software Bill of Materials: list of all components in a build</td></tr>
+    <tr><td><b>Shift-left</b></td><td>Moving testing earlier in the lifecycle</td></tr>
+    <tr><td><b>SLA / SLO</b></td><td>Service Level Agreement / Objective (e.g. 99.9% availability, p95 &lt; 500 ms)</td></tr>
+    <tr><td><b>Taint analysis</b></td><td>SAST technique tracking untrusted data from source to sink</td></tr>
+    <tr><td><b>TDD</b></td><td>Test-Driven Development: red → green → refactor</td></tr>
+  </table></div>
+</section>
+
+<footer>
+  <p>Software Testing Handbook · sample project <code>powerbill</code> · generated by <code>docs/build_docs.py</code>. The code samples are inlined from the repository, so they always match the tested code.</p>
+</footer>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/gherkin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+  if (window.hljs) { hljs.configure({ ignoreUnescapedHTML: true }); hljs.highlightAll(); }
+
+  // copy buttons
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.closest(".file").querySelector("code").innerText;
+      navigator.clipboard.writeText(code).then(function () {
+        btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+      });
+    });
+  });
+
+  // theme toggle (remembered per browser)
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // mobile menu
+  var toc = document.getElementById("toc");
+  document.getElementById("menuBtn").addEventListener("click", function () { toc.classList.toggle("open"); });
+  toc.addEventListener("click", function (e) { if (e.target.tagName === "A") toc.classList.remove("open"); });
+
+  // active section highlight
+  var links = Array.prototype.slice.call(toc.querySelectorAll("a"));
+  var byId = {}; links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && byId[en.target.id]) {
+        links.forEach(function (a) { a.classList.remove("active"); });
+        byId[en.target.id].classList.add("active");
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) observer.observe(el); });
+</script>
+</body>
+</html>

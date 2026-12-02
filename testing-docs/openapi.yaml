@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: PowerBill API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      responses:
+        "200": {description: Service is healthy}
+  /api/tariff:
+    get:
+      responses:
+        "200": {description: Current slab tariff}
+  /api/customers:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, meter_no]
+              properties:
+                name: {type: string, example: Asha Rao}
+                meter_no: {type: string, example: MH100001}
+      responses:
+        "201": {description: Created}
+        "400": {description: Validation error}
+        "409": {description: Meter already registered}
+  /api/customers/{id}:
+    get:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, example: 1}}
+      responses:
+        "200": {description: Customer}
+        "404": {description: Not found}
+  /api/customers/{id}/readings:
+    post:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, example: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: {type: integer, example: 1250}
+      responses:
+        "201": {description: Reading recorded}
+        "400": {description: Invalid reading}
+  /api/customers/{id}/bill:
+    get:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, example: 1}}
+      responses:
+        "200": {description: Bill}
+        "400": {description: Not enough readings}
