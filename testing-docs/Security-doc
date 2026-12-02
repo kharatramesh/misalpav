@@ -1,0 +1,84 @@
+
+Common Software Vulnerabilities
+
+1. OWASP Top 10 Overview
+OWASP Top 10 highlights the most critical security risks affecting web applications. It helps developers and security professionals understand common vulnerabilities and implement appropriate security controls.
+
+2. SQL Injection
+SQL Injection is an attack in which an attacker inserts malicious SQL statements into application inputs to manipulate database queries. It can lead to unauthorized data access, modification, or deletion of database records.
+
+3. Cross-Site Scripting (XSS)
+XSS is a vulnerability that allows attackers to inject malicious scripts into web pages viewed by other users. These scripts can steal session information, manipulate webpage content, or perform unauthorized actions.
+
+4. Cross-Site Request Forgery (CSRF)
+CSRF tricks an authenticated user into performing unwanted actions on a web application without their knowledge. Attackers exploit the user's active session to submit unauthorized requests.
+
+5. Broken Authentication
+Broken Authentication occurs when an application fails to properly verify user identities or securely manage authentication sessions. It can allow attackers to compromise user accounts through weak passwords, session hijacking, or authentication bypass.
+
+6. Sensitive Data Exposure
+Sensitive Data Exposure occurs when confidential information such as passwords, financial details, or personal records is not adequately protected. Encryption, secure storage, HTTPS, and proper access controls help prevent such exposure.
+
+7. Security Misconfiguration
+Security Misconfiguration happens when applications, servers, databases, or cloud environments are configured with insecure settings. Examples include default credentials, unnecessary open ports, directory listing, and exposed error messages.
+
+8. Buffer Overflow (Concept)
+A Buffer Overflow occurs when a program writes more data into a memory buffer than it can hold, potentially overwriting adjacent memory locations. Attackers may exploit this weakness to crash applications or execute malicious code.
+
+9. Insecure Deserialization (Overview)
+Deserialization converts stored or transmitted data back into application objects, and insecure handling can allow attackers to manipulate those objects. This may result in unauthorized actions, data tampering, or remote code execution.
+-------------------
+Secure Coding Practices:
+
+1. Input Validation
+Input Validation ensures that data received from users is checked against expected formats, types, lengths, and allowed values. It helps prevent attacks such as SQL Injection, XSS, and malicious data manipulation.
+
+2. Output Encoding
+Output Encoding converts special characters into safe representations before displaying user-controlled data in web pages. It helps prevent Cross-Site Scripting (XSS) by ensuring that input is treated as data rather than executable code.
+
+3. Authentication & Authorization
+Authentication verifies the identity of users accessing an application, while Authorization determines what resources and operations they are permitted to access. Implementing both correctly prevents unauthorized access and privilege escalation.
+
+4. Password Storage Best Practices
+Passwords should never be stored in plain text; instead, they should be protected using strong password-hashing algorithms such as Argon2id, bcrypt, or scrypt. Unique salts and appropriate hashing configurations help protect passwords against brute-force and dictionary attacks.
+
+5. Secure Session Management
+Secure Session Management ensures that user sessions are created, maintained, and terminated safely. Techniques such as secure cookies, session expiration, session ID regeneration, and HTTPS help prevent session hijacking.
+
+6. Exception & Error Handling
+Exception and Error Handling allows applications to manage unexpected situations without crashing or exposing sensitive technical information. Applications should display generic error messages to users while securely recording detailed diagnostic information.
+
+7. Logging & Auditing
+Logging records important application activities, security events, authentication attempts, and system errors for monitoring and troubleshooting. Auditing helps analyze these records to identify suspicious activities, security breaches, and compliance violations.
+
+8. Secure File Handling
+Secure File Handling ensures that uploaded, downloaded, and stored files are properly validated and protected against malicious content. File type restrictions, size limits, access controls, and malware scanning help prevent file-based attacks.
+
+9. Encryption & Hashing Basics
+Encryption converts readable information into an unreadable format using cryptographic keys and allows authorized decryption. Hashing converts data into a fixed-length digest and is commonly used for password protection and data integrity verification.
+
+10. Secrets Management
+Secrets Management involves securely storing and controlling access to sensitive information such as API keys, database passwords, certificates, and access tokens. Tools such as HashiCorp Vault and cloud secret managers help prevent hardcoded credentials and unauthorized access.
+-----------------------
+Security Testing and Best Practices
+
+1. Static Application Security Testing (SAST)
+SAST analyzes application source code, bytecode, or binaries without executing the application to identify potential security vulnerabilities. It helps detect issues such as SQL Injection, hardcoded credentials, and insecure coding practices during development.
+
+2. Dynamic Application Security Testing (DAST)
+DAST tests a running application by simulating external attacks and analyzing its responses to identify security vulnerabilities. It helps detect issues such as XSS, authentication weaknesses, and security misconfigurations.
+
+3. Dependency & Vulnerability Scanning
+Dependency scanning identifies outdated or vulnerable third-party libraries and packages used in an application. Vulnerability scanning helps detect known security weaknesses using databases such as the National Vulnerability Database (NVD).
+
+4. Secure Code Review Checklist
+A Secure Code Review Checklist provides guidelines to verify that application code follows established security standards and best practices. It covers input validation, authentication, authorization, encryption, error handling, and secure data management.
+
+5. Threat Modeling Basics
+Threat Modeling is a systematic approach to identifying potential security threats, vulnerabilities, and attack paths before an application is deployed. It helps developers understand risks and implement appropriate security controls during the design phase.
+
+6. Security Testing in CI/CD (Overview)
+Security Testing in CI/CD integrates automated security checks into continuous integration and deployment pipelines. Tools such as SonarQube, OWASP ZAP, and dependency scanners help identify vulnerabilities before applications reach production.
+
+7. Secure Deployment Best Practices
+Secure Deployment Best Practices involve configuring servers, containers, networks, and applications to minimize security risks during production deployment. Techniques include disabling unnecessary services, applying security patches, managing secrets, enforcing least privilege, and enabling monitoring.
